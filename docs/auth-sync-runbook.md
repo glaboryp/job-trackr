@@ -9,6 +9,12 @@
 
 The publishable key is intended for browser use. Never put a Supabase secret/service-role key in a `VITE_` variable or in frontend code.
 
+## Free-plan activity keepalive
+
+Vercel runs `/api/cron/keepalive` daily at 08:17 UTC in production. The endpoint checks the `CRON_SECRET` bearer token and calls the read-only `public.cron_keepalive()` RPC using the existing Supabase URL and publishable key. The RPC reads at most one application row and returns only `true`; it does not expose application data or need a service-role key.
+
+`CRON_SECRET` must exist as a sensitive Production environment variable in Vercel. Vercel adds it to the scheduled request's `Authorization` header. The schedule is a best-effort way to provide recurring database activity on the Free plan; Supabase does not guarantee a precise activity threshold.
+
 ## Apply migrations
 
 The project is linked with `pnpm dlx supabase link`. Apply future migrations with:
